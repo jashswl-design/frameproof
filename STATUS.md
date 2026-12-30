@@ -3,13 +3,16 @@
 > **Purpose:** Living snapshot of what is built, verified, and next up. A new chat or agent should read this file first alongside [frameproof-project-overview-v0.1.md](frameproof-project-overview-v0.1.md) to resume without missing context.
 >
 > **Last Updated:** 2026-12-30  
-> **Current Phase:** Phase 1 — Local App Build & Version Control (`v0.1` app complete; Git & GitHub setup pending)
+> **Current Phase:** Phase 1 complete (`v0.1` pushed to GitHub on `dev0.1`) — ready for **Phase 2 (Linux, Bash & Docker)**
 
 ---
 
 ## 1. Current State Summary
 
-The **Phase 1 local web application (`v0.1`)** is built, verified for syntax and asset integrity, and ready to be committed to Git/GitHub. No backend server, Docker config, Terraform, Jenkins pipeline, or AWS infrastructure exists yet.
+**Phase 1 (`v0.1`) is complete.** The local web application is built, verified for syntax and asset integrity, initialized with Git (`.gitignore` included), pushed to GitHub on branch `dev0.1` (with `main` protected by a PR ruleset), and tagged `v0.1`. No backend server, Docker config, Terraform, Jenkins pipeline, or AWS infrastructure exists yet.
+
+- **GitHub Repo:** `https://github.com/jashswl-design/frameproof.git`
+- **Active Branch:** `dev0.1` (nothing pushed directly to `main`; GitHub PR ruleset blocks direct pushes to `main` from collaborators and requires Pull Requests).
 
 ---
 
@@ -27,6 +30,7 @@ FrameProof/
 │   └── app.js                           # Routing, portals, bulk upload, lazy grid, click-to-pin, threads
 ├── assets/
 │   └── samples/                         # 15 local sample images (3 per category) + README.txt
+├── .gitignore                           # Ignores OS/editor noise, secrets, logs, Python cache, Terraform state, server-info.json
 ├── frameproof-project-overview-v0.1.md  # Full functional spec & Phase 1-5 DevOps roadmap
 ├── README.md                            # Local run instructions & demo credentials
 ├── STATUS.md                            # This handoff document
@@ -105,9 +109,8 @@ Password for all demo accounts: `Demo@1234`
 
 ## 7. Next Steps (Exact Order)
 
-1. **Finish Phase 1 — Git & GitHub** *(NEXT)*
-   - `git init`, create `.gitignore`, commit current `v0.1` workspace, create `dev` branch, push to GitHub, tag `v0.1`.
-2. **Phase 2 — Linux, Bash & Docker**
+1. ~~**Finish Phase 1 — Git & GitHub**~~ *(DONE — pushed to `dev0.1`, `.gitignore` added, `v0.1` tagged, `main` PR ruleset active)*
+2. **Phase 2 — Linux, Bash & Docker** *(NEXT)*
    - Create `Dockerfile` (Nginx/Apache serving FrameProof) and `docker-compose.yml`.
    - Write Bash EC2 User Data bootstrap script (install Apache, pull from Git, query IMDSv2 to write `server-info.json`).
    - Optionally start a local Jenkins CI container (`Jenkinsfile` doing validate + Docker build + smoke test).
