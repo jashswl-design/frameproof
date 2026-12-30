@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrameProof — Visual Asset Client Review</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Top Navigation Bar (shown when authenticated) -->
+  <header id="app-header" class="app-header hidden">
+    <div class="header-inner">
+      <button id="brand-home-btn" class="brand-btn" type="button" aria-label="Go to Dashboard">
+        <span class="brand-mark" aria-hidden="true">FP</span>
+        <span class="brand-name">FrameProof</span>
+      </button>
+      <div class="header-actions">
+        <span id="user-badge" class="user-badge"></span>
+        <button id="sign-out-btn" class="btn btn-secondary btn-sm" type="button">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-root" class="app-root">
+    <!-- Auth View -->
+    <section id="auth-view" class="auth-view">
+      <div class="auth-card card">
+        <div class="auth-brand">
+          <span class="brand-mark brand-mark-lg" aria-hidden="true">FP</span>
+          <div>
+            <h1>FrameProof</h1>
+            <p class="muted">Visual asset review without scattered threads.</p>
+          </div>
+        </div>
+
+        <div class="role-tabs" role="tablist" aria-label="Account role">
+          <button type="button" class="tab-btn active" data-role="director" role="tab" aria-selected="true">Director</button>
+          <button type="button" class="tab-btn" data-role="client" role="tab" aria-selected="false">Client</button>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="mode-btn active" data-mode="login" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="mode-btn" data-mode="signup" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <form id="auth-form" class="form-stack" novalidate>
+          <div id="signup-fields" class="form-stack hidden">
+            <label class="field">
+              <span>Full Name</span>
+              <input id="auth-name" type="text" placeholder="Jordan Patel" autocomplete="name" />
+            </label>
+            <label class="field">
+              <span id="auth-org-label">Studio / Agency Name</span>
+              <input id="auth-org" type="text" placeholder="Northlight Studio" autocomplete="organization" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Email Address</span>
+            <input id="auth-email" type="email" required placeholder="you@studio.com" autocomplete="email" />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+          </label>
+
+          <p id="auth-error" class="form-error hidden" role="alert"></p>
+          <button id="auth-submit-btn" class="btn btn-primary btn-block" type="submit">Sign In as Director</button>
+        </form>
+
+        <div class="demo-box">
+          <p class="demo-title">Demo accounts (password: <code>Demo@1234</code>)</p>
+          <div class="demo-chips">
+            <button type="button" class="chip-btn" data-demo-role="director" data-demo-email="director@frameproof.demo">Director: director@frameproof.demo</button>
+            <button type="button" class="chip-btn" data-demo-role="client" data-demo-email="maya@acme.demo">Client: maya@acme.demo</button>
+            <button type="button" class="chip-btn" data-demo-role="client" data-demo-email="liam@bright.demo">Client: liam@bright.demo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard View (Director or Client) -->
+    <section id="dashboard-view" class="page-view hidden">
+      <div class="page-header">
+        <div>
+          <h2 id="dashboard-title">Projects</h2>
+          <p id="dashboard-subtitle" class="muted"></p>
+        </div>
+        <div id="dashboard-actions" class="header-action-group"></div>
+      </div>
+
+      <!-- Client Add Project Bar -->
+      <form id="join-project-form" class="join-bar card hidden">
+        <label class="sr-only" for="join-project-id">Project ID</label>
+        <input id="join-project-id" type="text" placeholder="Enter Project ID (e.g. FP-2026)" required />
+        <button class="btn btn-primary" type="submit">Add Project</button>
+      </form>
+
+      <div id="projects-grid" class="projects-grid"></div>
+    </section>
+
+    <!-- Project Detail & Asset Grid View -->
+    <section id="project-view" class="page-view hidden">
+      <div class="breadcrumb-row">
+        <button id="back-to-dashboard-btn" class="btn btn-ghost btn-sm" type="button">← Back to Projects</button>
+      </div>
+
+      <div id="project-header-card" class="card project-hero"></div>
+
+      <!-- Director Upload Panel -->
+      <div id="upload-panel" class="card upload-panel hidden">
+        <div class="upload-panel-header">
+          <div>
+            <h3>Upload Assets</h3>
+            <p class="muted">Single or bulk upload (JPG, PNG, WebP, TIFF, PDF). New files start in <strong>Draft</strong>.</p>
+          </div>
+          <button id="submit-all-drafts-btn" class="btn btn-secondary btn-sm" type="button">Submit All Drafts</button>
+        </div>
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drop files or click to select">
+          <input id="file-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.tif,.tiff,.pdf,image/jpeg,image/png,image/webp,image/tiff,application/pdf" class="sr-only" />
+          <p><strong>Drag &amp; drop files here</strong> or click to browse</p>
+          <span class="muted">Thumbnails are generated locally for fast grid loading</span>
+        </div>
+        <div class="upload-defaults">
+          <label class="field">
+            <span>Batch Category</span>
+            <select id="upload-category"></select>
+          </label>
+          <label class="field">
+            <span>Version Tag</span>
+            <input id="upload-version" type="text" value="v1" placeholder="v1" />
+          </label>
+          <button id="browse-files-btn" class="btn btn-primary" type="button">Select Files</button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters-bar">
+        <div id="category-filters" class="pill-group" aria-label="Filter by category"></div>
+        <div id="status-filters" class="pill-group" aria-label="Filter by status"></div>
+      </div>
+
+      <!-- Progressive Asset Grid -->
+      <div id="assets-grid" class="assets-grid"></div>
+      <div id="grid-sentinel" class="grid-sentinel" aria-hidden="true"></div>
+    </section>
+
+    <!-- Review Workspace View -->
+    <section id="review-view" class="page-view hidden">
+      <div class="breadcrumb-row review-topbar">
+        <button id="back-to-project-btn" class="btn btn-ghost btn-sm" type="button">← Back to Project</button>
+        <div id="review-topbar-actions" class="header-action-group"></div>
+      </div>
+
+      <div class="review-layout">
+        <!-- Left: Asset Viewer with Click-to-Pin -->
+        <div class="card viewer-card">
+          <div class="viewer-meta">
+            <div>
+              <h3 id="review-asset-title"></h3>
+              <p id="review-asset-sub" class="muted"></p>
+            </div>
+            <div id="review-asset-badges" class="badge-row"></div>
+          </div>
+          <p id="pin-hint" class="pin-hint">Click anywhere on the image to drop a numbered feedback pin.</p>
+          <div id="viewer-stage" class="viewer-stage"></div>
+        </div>
+
+        <!-- Right: Multi-Client Comments & Threads -->
+        <aside class="card comments-panel">
+          <div class="comments-header">
+            <h3>Feedback &amp; Threads</h3>
+            <span id="comments-count" class="pill pill-slate">0</span>
+          </div>
+
+          <div class="comment-filters">
+            <select id="comment-filter-mode" aria-label="Filter comments">
+              <option value="all">All Comments</option>
+              <option value="pinned">Pinned Only</option>
+              <option value="open">Open Only</option>
+              <option value="resolved">Resolved Only</option>
+            </select>
+            <select id="comment-filter-reviewer" aria-label="Filter by reviewer">
+              <option value="all">All Reviewers</option>
+            </select>
+          </div>
+
+          <div id="comments-list" class="comments-list"></div>
+
+          <form id="comment-form" class="comment-form">
+            <div id="active-pin-indicator" class="active-pin-indicator hidden">
+              <span id="active-pin-label"></span>
+              <button id="clear-pin-btn" type="button" class="link-btn">Clear pin</button>
+            </div>
+            <label class="sr-only" for="comment-input">Add feedback</label>
+            <textarea id="comment-input" rows="3" placeholder="Write feedback or click the image to pin a spot..." required></textarea>
+            <button class="btn btn-primary btn-block" type="submit">Post Feedback</button>
+          </form>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Generic Modal Container -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-card" class="modal-card card">
+      <div class="modal-header">
+        <h3 id="modal-title"></h3>
+        <button id="modal-close-btn" class="icon-btn" type="button" aria-label="Close modal">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="js/storage.js" defer></script>
+  <script src="js/email-template.js" defer></script>
+  <script src="js/demo-data.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
