@@ -166,6 +166,7 @@
       $(id).classList.toggle("hidden", id !== viewId);
     }
     $("app-header").classList.toggle("hidden", viewId === "auth-view");
+    $("demo-accounts-btn").classList.toggle("hidden", viewId !== "auth-view");
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
@@ -1197,15 +1198,7 @@
       });
     });
 
-    document.querySelectorAll(".chip-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.authRole = btn.dataset.demoRole;
-        state.authMode = "login";
-        syncAuthFormUI();
-        $("auth-email").value = btn.dataset.demoEmail;
-        $("auth-password").value = "Demo@1234";
-      });
-    });
+    $("demo-accounts-btn").addEventListener("click", openDemoAccountsModal);
 
     $("auth-form").addEventListener("submit", handleAuthSubmit);
     $("brand-home-btn").addEventListener("click", renderDashboard);
@@ -1295,6 +1288,9 @@
       if (asset) renderComments(project, asset);
     });
 
+    // Server info icon (visible everywhere)
+    $("server-info-btn").addEventListener("click", openServerInfoModal);
+
     // Modal close
     $("modal-close-btn").addEventListener("click", closeModal);
     $("modal-backdrop").addEventListener("click", (e) => {
@@ -1303,6 +1299,100 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeModal();
     });
+  }
+
+  function openDemoAccountsModal() {
+    const wrap = document.createElement("div");
+    wrap.className = "form-stack";
+    wrap.innerHTML = `
+      <p class="muted">Click any account below to autofill the sign-in form. Password: <code>Demo@1234</code></p>
+      <div class="demo-chips">
+        <button type="button" class="chip-btn" data-demo-role="director" data-demo-email="director@frameproof.demo">Director: director@frameproof.demo</button>
+        <button type="button" class="chip-btn" data-demo-role="client" data-demo-email="maya@acme.demo">Client: maya@acme.demo</button>
+        <button type="button" class="chip-btn" data-demo-role="client" data-demo-email="liam@bright.demo">Client: liam@bright.demo</button>
+      </div>
+    `;
+    wrap.querySelectorAll(".chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.authRole = btn.dataset.demoRole;
+        state.authMode = "login";
+        syncAuthFormUI();
+        $("auth-email").value = btn.dataset.demoEmail;
+        $("auth-password").value = "Demo@1234";
+        closeModal();
+        toast(`Autofilled ${btn.dataset.demoEmail}`);
+      });
+    });
+    openModal("Demo Accounts", wrap);
+  }
+
+  async function openServerInfoModal() {
+    let info = null;
+    try {
+      const res = await fetch(`server-info.json?t=${Date.now()}`, { cache: "no-store" });
+      if (res.ok) info = await res.json();
+    } catch {
+      info = null;
+    }
+
+    const fmt = (val, fallback = "Pending (Phase 3)") => {
+      if (val && String(val).trim()) {
+        return `<span class="srv-val">${escapeHtml(val)}</span>`;
+      }
+      return `<span class="srv-val pending">${escapeHtml(fallback)}</span>`;
+    };
+
+    const groupHtml = (title, rows) => `
+      <div class="srv-group">
+        <h4 class="srv-group-title">${escapeHtml(title)}</h4>
+        <div class="srv-grid">
+          ${rows.map(([k, v, fb]) => `<div class="srv-row"><span class="srv-key">${escapeHtml(k)}</span>${fmt(v, fb)}</div>`).join("")}
+        </div>
+      </div>
+    `;
+
+    const env = info?.environment || "Local Dev";
+    const wrap = document.createElement("div");
+    wrap.className = "form-stack";
+    wrap.innerHTML = `
+      <div class="badge-row" style="justify-content:space-between">
+        <span class="pill ${info ? "pill-emerald" : "pill-slate"}">${escapeHtml(env)}</span>
+        <button id="srv-refresh-btn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+      </div>
+      ${
+        info
+          ? ""
+          : `<p class="muted">No <code>server-info.json</code> found on this origin. On AWS EC2 / Docker, your startup script populates these values automatically.</p>`
+      }
+      ${groupHtml("Compute & Location", [
+        ["Region", info?.region],
+        ["Availability Zone", info?.availabilityZone],
+        ["EC2 Instance ID", info?.instanceId],
+        ["Private IP", info?.privateIp],
+      ])}
+      ${groupHtml("Networking", [
+        ["VPC ID", info?.vpcId],
+        ["Security Group(s)", Array.isArray(info?.securityGroups) ? info.securityGroups.join(", ") : info?.securityGroups],
+        ["Gateway / TGW / Peering", info?.gateway],
+        ["ALB", info?.alb],
+      ])}
+      ${groupHtml("Storage & App Services", [
+        ["S3 Media Bucket", info?.s3MediaBucket],
+        ["S3 Ops Reports Bucket", info?.s3ReportsBucket],
+        ["Thumbnail Lambda", info?.lambdas?.thumbnail],
+      ])}
+      ${groupHtml("Container & Build", [
+        ["Docker Image", info?.dockerImage, "Not running in container"],
+        ["App Version / Commit", info?.appVersion, "v0.1 (local)"],
+      ])}
+      ${groupHtml("Ops Audit Lambdas", [
+        ["EC2 Inventory", info?.audits?.ec2Inventory],
+        ["Unattached EBS", info?.audits?.unattachedEbs],
+        ["Security Group Audit", info?.audits?.securityGroupAudit],
+      ])}
+    `;
+    wrap.querySelector("#srv-refresh-btn").addEventListener("click", openServerInfoModal);
+    openModal("Server & AWS Info", wrap);
   }
 
   async function init() {

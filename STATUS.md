@@ -3,7 +3,7 @@
 > **Purpose:** Living snapshot of what is built, verified, and next up. A new chat or agent should read this file first alongside [frameproof-project-overview-v0.1.md](frameproof-project-overview-v0.1.md) to resume without missing context.
 >
 > **Last Updated:** 2026-12-30  
-> **Current Phase:** Phase 1 complete (`v0.1` pushed to GitHub on `dev0.1`) — ready for **Phase 2 (Linux, Bash & Docker)**
+> **Current Phase:** Phase 2 complete (Docker + EC2 User Data script ready) — ready to commit/push `dev0.1` and start **Phase 3 (AWS Assignments)**
 
 ---
 
@@ -30,6 +30,11 @@ FrameProof/
 │   └── app.js                           # Routing, portals, bulk upload, lazy grid, click-to-pin, threads
 ├── assets/
 │   └── samples/                         # 15 local sample images (3 per category) + README.txt
+├── .dockerignore                        # Keeps Docker image lean
+├── Dockerfile                           # nginx:1.27-alpine serving FrameProof with health check
+├── docker-compose.yml                   # Local one-command run on http://localhost:8080
+├── scripts/
+│   └── user-data.sh                     # Ubuntu 24.04 EC2 bootstrap (Apache2 + Git + IMDSv2 -> server-info.json)
 ├── .gitignore                           # Ignores OS/editor noise, secrets, logs, Python cache, Terraform state, server-info.json
 ├── frameproof-project-overview-v0.1.md  # Full functional spec & Phase 1-5 DevOps roadmap
 ├── README.md                            # Local run instructions & demo credentials
@@ -71,6 +76,9 @@ FrameProof/
   - Uses the Director's preferred default template (`[FrameProof] Review Project: <name> (<id>)`, `Hi , I'm <director>`, Project ID/Name/Director/Studio/Email/Portal Link, `Best, <director>`).
 - **Random, unguessable Project IDs (`js/storage.js`):** Upgraded `generateUniqueProjectId()` from 4 digits (`Math.random()`) to cryptographically random `FP-XXXX-XXXX` using `crypto.getRandomValues` and an unambiguous 32-char alphabet (no `0/O/1/I`, ~1.1T combinations). Demo IDs `FP-2026` and `FP-2040` remain unchanged.
 - **Roadmap update (`frameproof-project-overview-v0.1.md`):** Updated **Phase 4** and the DevOps Scope Guardrail table to specify a **professional multi-stage CI/CD pipeline with Jenkins (`Jenkinsfile`)** (Checkout & Validate → Docker Build & Smoke Test → Credentials & Registry Push → Staged Deploy + Manual Approval + Rollback → Post-Deploy Health Check & Alerts).
+- **Floating `Server Info` icon & modal (`index.html`, `css/style.css`, `js/app.js`):** Added a small bottom-right floating icon button visible on every screen (including Login) for live instructor verification. Fetches `server-info.json` with `cache: "no-store"` + **Refresh** button and shows grouped sections (Compute & Location, Networking, Storage & App Services, Container & Build, Ops Audit Lambdas), displaying `Local Dev` / `Pending (Phase 3)` until Phase 2/3 assignments populate `server-info.json`.
+- **Isolated `Demo Accounts` floating icon (`index.html`, `css/style.css`, `js/app.js`):** Moved demo credentials out of the Sign In card into a small floating icon stacked above `Server Info` (visible on the Auth screen only). Clicking an account autofills role/email/`Demo@1234` and closes the modal. Kept isolated so it can be cleanly removed before final production deployment.
+- **Phase 2 container & EC2 bootstrap files:** Created `.dockerignore`, `Dockerfile` (`nginx:1.27-alpine` + `HEALTHCHECK`), `docker-compose.yml` (`http://localhost:8080`), and `scripts/user-data.sh` (Ubuntu 24.04 Apache2 bootstrap pulling `dev0.1`, querying IMDSv2 securely, writing `server-info.json`, LF line endings verified).
 
 ---
 
@@ -110,11 +118,9 @@ Password for all demo accounts: `Demo@1234`
 ## 7. Next Steps (Exact Order)
 
 1. ~~**Finish Phase 1 — Git & GitHub**~~ *(DONE — pushed to `dev0.1`, `.gitignore` added, `v0.1` tagged, `main` PR ruleset active)*
-2. **Phase 2 — Linux, Bash & Docker** *(NEXT)*
-   - Create `Dockerfile` (Nginx/Apache serving FrameProof) and `docker-compose.yml`.
-   - Write Bash EC2 User Data bootstrap script (install Apache, pull from Git, query IMDSv2 to write `server-info.json`).
-   - Optionally start a local Jenkins CI container (`Jenkinsfile` doing validate + Docker build + smoke test).
-3. **Phase 3 — AWS Cloud (14 ordered assignments)**
+2. ~~**Phase 2 — Linux, Bash & Docker**~~ *(DONE — `.dockerignore`, `Dockerfile`, `docker-compose.yml`, and `scripts/user-data.sh` created; commit/push to `dev0.1` pending)*
+3. **Phase 3 — AWS Cloud (14 ordered assignments)** *(NEXT)*
+   - Start with **Order 1: Class Assignment 7 — IAM + CloudTrail**.
    - IAM/CloudTrail → S3 buckets → VPC + EC2 + ALB failover → **DynamoDB + S3 Pre-Signed URL API** (enables real cross-device sync & user alerts) → SES → Lambda thumbnails → VPC Peering → Transit Gateway → 3 Ops Audit Lambdas → CloudWatch/SNS alarms → CloudFront/ACM HTTPS.
 4. **Phase 4 — Terraform + Professional Jenkins CI/CD (`Jenkinsfile`)**
 5. **Phase 5 — Optional Kubernetes Scaling (Minikube / EKS)**

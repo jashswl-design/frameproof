@@ -1,0 +1,11 @@
+services:
+  frameproof:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: frameproof:v0.1
+    container_name: frameproof-web
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
