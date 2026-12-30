@@ -1,0 +1,35 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs & temporary files
+*.log
+*.tmp
+
+# Secrets & local environment
+.env
+.env.*
+*.pem
+*.key
+*.ppk
+credentials.json
+
+# Python (Phase 3 Lambdas / local server cache)
+__pycache__/
+*.py[cod]
+.venv/
+
+# Terraform (Phase 4)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+
+# Optional local overrides
+server-info.json
